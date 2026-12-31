@@ -32,6 +32,16 @@ Captured via `0x23` (`reg=0x05 @ 0x00000000`, 48 bytes, `CS OK`) before any writ
 ## Pending Work / Decision Log
 
 1. **Cube Baby (Guitar) Hardware Mapping — PENDING:** waiting for physical unit arrival.
-2. **Virtual Preset Library (`localStorage` + JSON Export/Import) — COMPLETED:** implemented in `src/midi/presetStorage.ts` and `src/components/LocalPresetLibrary.tsx` (applies directly to the active hardware slot with `.json` backup/restore).
+2. **Virtual Preset Library (`localStorage` + JSON Export/Import) — COMPLETED:** implemented as a dedicated sidebar section (`Library`), backed by `src/midi/presetStorage.ts` and `src/components/LocalPresetLibrary.tsx`, with `.json` backup/restore (stores parameter values and IR slot index `0–8`, not `.wav` audio files).
 3. **Two-Way Active Slot (`A/B/C`) & Hardware Mode (`PRESET / LIVE`) Sync — DISCARDED FOR SAFETY:** discarded to avoid writing via `0x22` outside the validated `0x05 @ 0x00000000..0x2F` block. The official manual (page 12) also confirms that even CubeSuite requires selecting the same slot manually on the pedal and in the app.
-4. **Beginner-Friendly Visual Manual (`Docs`) — COMPLETED:** integrated into a collapsible left sidebar (`src/components/AppSidebar.tsx`, `src/components/ManualDocsView.tsx`, `src/data/cubeBabyAcGuide.ts`) in both PT-BR and EN.
+4. **Documentation Hub (`Docs`) — COMPLETED:** integrated into a collapsible left sidebar (`src/components/AppSidebar.tsx`, `src/components/DocsHubView.tsx`, `src/components/AppGuideView.tsx`, `src/components/ManualDocsView.tsx`) with visual guides for both the app and the pedal in PT-BR and EN.
+5. **Unified Exclusive Module Controls (`MOD` & `SPACE`) — COMPLETED:** implemented in `src/components/SplitEffectControl.tsx` with exclusive mode selector (`Off / effect`) + intensity slider and A/B level memory.
+
+---
+
+## Future Roadmap
+
+1. **Real M-Vave Cube Baby (Guitar) Hardware Mapping:** capture memory (`0x23`) and calibrate parameter offsets/ranges on the physical guitar pedal once available.
+2. **Third-Party Impulse Response (`.wav`) Import into IR Slots 1–8:**
+   - **Current state:** the Virtual Library saves/imports preset parameters and IR slot index (`0–8`) in `.json` only; uploading `.wav` IR files to hardware currently uses the official CubeSuite desktop software.
+   - **Safety prerequisite:** perform read-only (`0x23`) discovery and full backup of all 8 factory IRs from Flash before implementing any Flash erase (`0x21`), multi-block write (`0x22`), or in-browser 48 kHz / 24-bit mono PCM resampling.
