@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppGuideView } from './components/AppGuideView';
 import { AppSidebar, type AppView } from './components/AppSidebar';
 import { DeviceSelector } from './components/DeviceSelector';
+import { DocsHubView } from './components/DocsHubView';
 import { LocalPresetLibrary } from './components/LocalPresetLibrary';
 import { ManualDocsView } from './components/ManualDocsView';
 import { MidiLogPanel, type MidiLogEntry } from './components/MidiLogPanel';
 import { ParameterControl } from './components/ParameterControl';
 import { PresetBar } from './components/PresetBar';
+import { SplitEffectControl } from './components/SplitEffectControl';
+import { APP_EDITOR_GUIDE } from './data/appEditorGuide';
 import { CUBE_BABY_AC_GUIDE, type GuideRecipe } from './data/cubeBabyAcGuide';
+import { DOCS_HUB_CONTENT, type DocId } from './data/docsRegistry';
 import {
   DEFAULT_LOCALE,
   TRANSLATIONS,
@@ -103,6 +108,7 @@ export function App() {
   // Always initialize in Brazilian Portuguese by default
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
   const [activeView, setActiveView] = useState<AppView>('editor');
+  const [activeDocId, setActiveDocId] = useState<DocId | null>(null);
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
   const [activeProfileId, setActiveProfileId] =
     useState<DeviceProfileId>('cube-baby-ac');
@@ -129,6 +135,12 @@ export function App() {
       'cube-baby-ac': null,
       'cube-baby-guitar': null,
     });
+  const [libraryTargetSlotByProfile, setLibraryTargetSlotByProfile] = useState<
+    Record<DeviceProfileId, HardwareSlot>
+  >({
+    'cube-baby-ac': 'A',
+    'cube-baby-guitar': 'A',
+  });
   const [libraryNotice, setLibraryNotice] = useState<{
     kind: 'ok' | 'error';
     text: string;
@@ -300,6 +312,8 @@ export function App() {
   );
 
   const activeHardwareSlot: HardwareSlot = activePreset?.hardwareSlot ?? 'C';
+  const libraryTargetSlot: HardwareSlot =
+    libraryTargetSlotByProfile[activeProfileId] ?? activeHardwareSlot;
 
   const currentLocalPresets = useMemo(
     () =>
@@ -325,7 +339,11 @@ export function App() {
   }, []);
 
   const handleParameterChange = useCallback(
-    (paramId: string, nextValue: number) => {
+    (
+      paramId: string,
+      nextValue: number,
+      options?: { immediate?: boolean },
+    ) => {
       const profileId = activeProfileId;
       const definition = getParameterDefinition(profileId, paramId);
       const currentSlot: HardwareSlot = activePreset?.hardwareSlot ?? 'C';
@@ -376,8 +394,18 @@ export function App() {
         );
       };
 
-      const debounceKey = `${profileId}:${paramId}`;
-      if (definition?.kind === 'select') {
+      // Share debounce keys for parameters that write to the same hardware byte
+      const hardwareDebounceGroup =
+        profileId === 'cube-baby-ac' &&
+        (paramId === 'chorus' || paramId === 'tremolo')
+          ? 'mod'
+          : profileId === 'cube-baby-ac' &&
+              (paramId === 'reverb' || paramId === 'delay')
+            ? 'space'
+            : paramId;
+      const debounceKey = `${profileId}:${hardwareDebounceGroup}`;
+
+      if (definition?.kind === 'select' || options?.immediate) {
         debouncerRef.current.cancel(debounceKey);
         sendNow();
       } else {
@@ -397,6 +425,13 @@ export function App() {
         ...prev,
         [profileId]: preset.id,
       }));
+      if (preset.hardwareSlot) {
+        const nextSlot = preset.hardwareSlot;
+        setLibraryTargetSlotByProfile((prev) => ({
+          ...prev,
+          [profileId]: nextSlot,
+        }));
+      }
       setActiveLocalPresetIdByProfile((prev) => ({
         ...prev,
         [profileId]: null,
@@ -548,18 +583,42 @@ export function App() {
     [activeProfileId, valuesByProfile, showLibraryNotice],
   );
 
+  const handleSelectLibraryTargetSlot = useCallback(
+    (slotPreset: LocalPreset) => {
+      if (!slotPreset.hardwareSlot) {
+        return;
+      }
+      const nextSlot = slotPreset.hardwareSlot;
+      setLibraryTargetSlotByProfile((prev) => ({
+        ...prev,
+        [activeProfileId]: nextSlot,
+      }));
+    },
+    [activeProfileId],
+  );
+
   const handleApplyLocalPreset = useCallback(
     (preset: LocalPreset) => {
       const profileId = activeProfileId;
       const copy = TRANSLATIONS[localeRef.current];
-      const targetSlot = activeHardwareSlot;
+      const targetSlot = libraryTargetSlot;
       debouncerRef.current.cancelAll();
 
       const snapshot: PresetValues = { ...preset.values };
+      const targetSlotPreset = presetsByProfile[profileId].find(
+        (slotPreset) => slotPreset.hardwareSlot === targetSlot,
+      );
+
       setValuesByProfile((prev) => ({
         ...prev,
         [profileId]: snapshot,
       }));
+      if (targetSlotPreset) {
+        setActivePresetIdByProfile((prev) => ({
+          ...prev,
+          [profileId]: targetSlotPreset.id,
+        }));
+      }
       setActiveLocalPresetIdByProfile((prev) => ({
         ...prev,
         [profileId]: preset.id,
@@ -605,7 +664,8 @@ export function App() {
     },
     [
       activeProfileId,
-      activeHardwareSlot,
+      libraryTargetSlot,
+      presetsByProfile,
       protocolMode,
       dispatchMidiBytes,
       isConnected,
@@ -858,6 +918,25 @@ export function App() {
     }
   }, [isConnected, midi, appendLog]);
 
+  const docsHub = DOCS_HUB_CONTENT[locale];
+  const activeDocSections =
+    activeDocId === 'app-guide'
+      ? APP_EDITOR_GUIDE[locale].sections
+      : activeDocId === 'cube-baby-ac'
+        ? CUBE_BABY_AC_GUIDE[locale].sections
+        : [];
+
+  const handleSelectDoc = useCallback((docId: DocId | null) => {
+    setActiveView('docs');
+    setActiveDocId(docId);
+    window.requestAnimationFrame(() => {
+      const docsContainer = document.querySelector('.docs-main');
+      if (docsContainer) {
+        docsContainer.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    });
+  }, []);
+
   const statusLabel = t.status[midi.status];
   const portOptions = midi.outputs.length > 0 ? midi.outputs : midi.inputs;
   const selectedPortValue =
@@ -1004,28 +1083,73 @@ export function App() {
 
       <div
         className={`workspace-layout ${isSidebarExpanded ? 'has-sidebar-expanded' : ''} ${
-          activeView === 'editor' && isLogOpen ? 'has-log-open' : ''
-        } ${activeView === 'editor' && isLogOpen && isLogExpanded ? 'is-log-expanded' : ''}`}
+          activeView !== 'docs' && isLogOpen ? 'has-log-open' : ''
+        } ${activeView !== 'docs' && isLogOpen && isLogExpanded ? 'is-log-expanded' : ''}`}
       >
         <AppSidebar
           activeView={activeView}
+          activeDocId={activeDocId}
           isExpanded={isSidebarExpanded}
-          docSections={CUBE_BABY_AC_GUIDE[locale].sections}
+          localPresetsCount={currentLocalPresets.length}
+          docCatalog={docsHub.cards}
+          docSections={activeDocSections}
+          docsListLabel={docsHub.sidebarDocsListLabel}
+          allDocsLabel={docsHub.allDocsBtn}
           copy={t.sidebar}
           onSelectView={setActiveView}
+          onSelectDoc={handleSelectDoc}
           onToggleExpanded={() => setIsSidebarExpanded((prev) => !prev)}
           onJumpToSection={handleJumpToDocSection}
         />
 
         {activeView === 'docs' ? (
-          <ManualDocsView
-            locale={locale}
-            targetHardwareSlot={activeHardwareSlot}
-            onLoadRecipe={handleLoadGuideRecipe}
-            onBackToEditor={() => setActiveView('editor')}
-          />
+          activeDocId === 'app-guide' ? (
+            <AppGuideView
+              locale={locale}
+              onBackToHub={() => handleSelectDoc(null)}
+              onBackToEditor={() => setActiveView('editor')}
+            />
+          ) : activeDocId === 'cube-baby-ac' ? (
+            <ManualDocsView
+              locale={locale}
+              targetHardwareSlot={activeHardwareSlot}
+              onLoadRecipe={handleLoadGuideRecipe}
+              onBackToHub={() => handleSelectDoc(null)}
+              onBackToEditor={() => setActiveView('editor')}
+            />
+          ) : (
+            <DocsHubView
+              locale={locale}
+              onSelectDoc={(docId) => handleSelectDoc(docId)}
+              onBackToEditor={() => setActiveView('editor')}
+            />
+          )
         ) : (
           <>
+            {activeView === 'library' ? (
+              <LocalPresetLibrary
+                profileId={activeProfileId}
+                profileBadge={activeProfile.badge}
+                currentValues={currentValues}
+                presets={currentLocalPresets}
+                totalPresetsCount={localPresets.length}
+                activeLocalPresetId={activeLocalPresetId}
+                targetHardwareSlot={libraryTargetSlot}
+                hardwarePresets={currentPresets}
+                modelDisplayName={activeProfileCopy.name}
+                copy={t.localLibrary}
+                libraryNotice={libraryNotice}
+                onSelectTargetSlot={handleSelectLibraryTargetSlot}
+                onSaveNew={handleSaveNewLocalPreset}
+                onApplyPreset={handleApplyLocalPreset}
+                onUpdatePreset={handleUpdateLocalPreset}
+                onRenamePreset={handleRenameLocalPreset}
+                onDeletePreset={handleDeleteLocalPreset}
+                onExportJson={handleExportLocalPresets}
+                onImportJsonFile={handleImportLocalPresetsFile}
+                onBackToEditor={() => setActiveView('editor')}
+              />
+            ) : (
             <main className="editor-main">
               <div className="profile-banner">
                 <div>
@@ -1060,26 +1184,20 @@ export function App() {
                 onResetDefaults={handleResetDefaults}
               />
 
-              <LocalPresetLibrary
-                presets={currentLocalPresets}
-                totalPresetsCount={localPresets.length}
-                activeLocalPresetId={activeLocalPresetId}
-                targetHardwareSlot={activeHardwareSlot}
-                modelDisplayName={activeProfileCopy.name}
-                copy={t.localLibrary}
-                libraryNotice={libraryNotice}
-                onSaveNew={handleSaveNewLocalPreset}
-                onApplyPreset={handleApplyLocalPreset}
-                onUpdatePreset={handleUpdateLocalPreset}
-                onRenamePreset={handleRenameLocalPreset}
-                onDeletePreset={handleDeleteLocalPreset}
-                onExportJson={handleExportLocalPresets}
-                onImportJsonFile={handleImportLocalPresetsFile}
-              />
-
               <div className="groups-grid">
                 {activeProfile.groups.map((group) => {
                   const groupCopy = activeProfileCopy.groups[group.id];
+                  const exclusiveModules = group.exclusiveModules ?? [];
+                  const exclusiveByLeftParam = new Map(
+                    exclusiveModules.map((mod) => [mod.leftParamId, mod]),
+                  );
+                  const hiddenRightParams = new Set(
+                    exclusiveModules.map((mod) => mod.rightParamId),
+                  );
+                  const controlsById = new Map(
+                    group.controls.map((ctrl) => [ctrl.id, ctrl]),
+                  );
+
                   return (
                     <section
                       key={`${activeProfile.id}-${group.id}`}
@@ -1095,22 +1213,76 @@ export function App() {
                       </header>
 
                       <div className="control-card__body">
-                        {group.controls.map((control) => (
-                          <ParameterControl
-                            key={`${activeProfile.id}-${control.id}`}
-                            parameter={control}
-                            value={currentValues[control.id] ?? control.defaultValue}
-                            profileCopy={activeProfileCopy}
-                            copy={t.parameterControl}
-                            onChange={handleParameterChange}
-                          />
-                        ))}
+                        {group.controls.map((control) => {
+                          if (hiddenRightParams.has(control.id)) {
+                            return null;
+                          }
+
+                          const splitModule = exclusiveByLeftParam.get(control.id);
+                          if (splitModule) {
+                            const rightParam = controlsById.get(
+                              splitModule.rightParamId,
+                            );
+                            if (rightParam) {
+                              return (
+                                <SplitEffectControl
+                                  key={`${activeProfile.id}-split-${splitModule.id}`}
+                                  module={splitModule}
+                                  leftParam={control}
+                                  rightParam={rightParam}
+                                  leftValue={
+                                    currentValues[control.id] ?? control.defaultValue
+                                  }
+                                  rightValue={
+                                    currentValues[rightParam.id] ??
+                                    rightParam.defaultValue
+                                  }
+                                  profileCopy={activeProfileCopy}
+                                  parameterCopy={t.parameterControl}
+                                  splitCopy={t.splitEffect}
+                                  onChange={handleParameterChange}
+                                />
+                              );
+                            }
+                          }
+
+                          const isAcSpaceTime =
+                            activeProfile.id === 'cube-baby-ac' &&
+                            control.id === 'space_time';
+                          const acReverbVal = currentValues.reverb ?? 0;
+                          const acDelayVal = currentValues.delay ?? 0;
+                          const hintOverride = isAcSpaceTime
+                            ? acReverbVal > 0
+                              ? t.splitEffect.timeHintReverb
+                              : acDelayVal > 0
+                                ? t.splitEffect.timeHintDelay
+                                : t.splitEffect.timeHintInactive
+                            : undefined;
+                          const dimmed =
+                            isAcSpaceTime &&
+                            acReverbVal === 0 &&
+                            acDelayVal === 0;
+
+                          return (
+                            <ParameterControl
+                              key={`${activeProfile.id}-${control.id}`}
+                              parameter={control}
+                              value={currentValues[control.id] ?? control.defaultValue}
+                              profileCopy={activeProfileCopy}
+                              copy={t.parameterControl}
+                              hintOverride={hintOverride}
+                              dimmed={dimmed}
+                              onChange={handleParameterChange}
+                            />
+                          );
+                        })}
                       </div>
                     </section>
                   );
                 })}
               </div>
             </main>
+            )}
 
             <MidiLogPanel
               isOpen={isLogOpen}

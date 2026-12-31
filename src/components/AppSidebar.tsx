@@ -1,24 +1,37 @@
 import type { GuideSectionLink } from '../data/cubeBabyAcGuide';
+import type { DocCatalogCard, DocId } from '../data/docsRegistry';
 import type { TranslationDictionary } from '../i18n/translations';
 
-export type AppView = 'editor' | 'docs';
+export type AppView = 'editor' | 'library' | 'docs';
 
 export interface AppSidebarProps {
   activeView: AppView;
+  activeDocId: DocId | null;
   isExpanded: boolean;
+  localPresetsCount: number;
+  docCatalog: readonly DocCatalogCard[];
   docSections: readonly GuideSectionLink[];
+  docsListLabel: string;
+  allDocsLabel: string;
   copy: TranslationDictionary['sidebar'];
   onSelectView: (view: AppView) => void;
+  onSelectDoc: (docId: DocId | null) => void;
   onToggleExpanded: () => void;
   onJumpToSection: (sectionId: string) => void;
 }
 
 export function AppSidebar({
   activeView,
+  activeDocId,
   isExpanded,
+  localPresetsCount,
+  docCatalog,
   docSections,
+  docsListLabel,
+  allDocsLabel,
   copy,
   onSelectView,
+  onSelectDoc,
   onToggleExpanded,
   onJumpToSection,
 }: AppSidebarProps) {
@@ -75,9 +88,45 @@ export function AppSidebar({
         <button
           type="button"
           role="tab"
+          aria-selected={activeView === 'library'}
+          className={`app-sidebar__item ${activeView === 'library' ? 'is-active' : ''}`}
+          onClick={() => onSelectView('library')}
+          title={copy.libraryTitle}
+        >
+          <svg
+            className="app-sidebar__svg"
+            viewBox="0 0 20 20"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M3.5 6.2A1.7 1.7 0 0 1 5.2 4.5h3.1l1.5 1.7h5a1.7 1.7 0 0 1 1.7 1.7v6.6a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7V6.2Z"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M7 11h6M7 13.5h4"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span className="app-sidebar__item-label">{copy.libraryLabel}</span>
+          {isExpanded && (
+            <span className="app-sidebar__pill">{localPresetsCount}</span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          role="tab"
           aria-selected={activeView === 'docs'}
           className={`app-sidebar__item ${activeView === 'docs' ? 'is-active' : ''}`}
-          onClick={() => onSelectView('docs')}
+          onClick={() => {
+            onSelectView('docs');
+            onSelectDoc(null);
+          }}
           title={copy.docsTitle}
         >
           <svg
@@ -100,26 +149,56 @@ export function AppSidebar({
             />
           </svg>
           <span className="app-sidebar__item-label">{copy.docsLabel}</span>
-          {isExpanded && <span className="app-sidebar__pill">AC</span>}
+          {isExpanded && (
+            <span className="app-sidebar__pill">{docCatalog.length}</span>
+          )}
         </button>
       </div>
 
       {isExpanded && activeView === 'docs' && (
         <div className="app-sidebar__toc">
-          <span className="app-sidebar__toc-title">{copy.tocLabel}</span>
-          <ul className="app-sidebar__toc-list">
-            {docSections.map((section) => (
-              <li key={section.id}>
-                <button
-                  type="button"
-                  className="app-sidebar__toc-link"
-                  onClick={() => onJumpToSection(section.id)}
-                >
-                  {section.label}
-                </button>
-              </li>
-            ))}
-          </ul>
+          {activeDocId === null ? (
+            <>
+              <span className="app-sidebar__toc-title">{docsListLabel}</span>
+              <ul className="app-sidebar__toc-list">
+                {docCatalog.map((doc) => (
+                  <li key={doc.id}>
+                    <button
+                      type="button"
+                      className="app-sidebar__toc-link"
+                      onClick={() => onSelectDoc(doc.id)}
+                    >
+                      {doc.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="app-sidebar__toc-back"
+                onClick={() => onSelectDoc(null)}
+              >
+                ← {allDocsLabel}
+              </button>
+              <span className="app-sidebar__toc-title">{copy.tocLabel}</span>
+              <ul className="app-sidebar__toc-list">
+                {docSections.map((section) => (
+                  <li key={section.id}>
+                    <button
+                      type="button"
+                      className="app-sidebar__toc-link"
+                      onClick={() => onJumpToSection(section.id)}
+                    >
+                      {section.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       )}
     </nav>

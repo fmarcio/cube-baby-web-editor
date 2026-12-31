@@ -2,6 +2,7 @@ import {
   CUBE_BABY_AC_GUIDE,
   type GuideRecipe,
 } from '../data/cubeBabyAcGuide';
+import { DOCS_HUB_CONTENT } from '../data/docsRegistry';
 import type { Locale } from '../i18n/translations';
 import type { HardwareSlot } from '../midi/presetTypes';
 
@@ -9,6 +10,7 @@ export interface ManualDocsViewProps {
   locale: Locale;
   targetHardwareSlot: HardwareSlot;
   onLoadRecipe: (recipe: GuideRecipe) => void;
+  onBackToHub: () => void;
   onBackToEditor: () => void;
 }
 
@@ -16,9 +18,11 @@ export function ManualDocsView({
   locale,
   targetHardwareSlot,
   onLoadRecipe,
+  onBackToHub,
   onBackToEditor,
 }: ManualDocsViewProps) {
   const guide = CUBE_BABY_AC_GUIDE[locale];
+  const hubCopy = DOCS_HUB_CONTENT[locale];
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -32,7 +36,16 @@ export function ManualDocsView({
       <div className="docs-container">
         <header className="docs-hero">
           <div className="docs-hero__top">
-            <span className="docs-hero__eyebrow">{guide.heroEyebrow}</span>
+            <div className="docs-hero__nav-left">
+              <button
+                type="button"
+                className="btn btn--xs btn--ghost"
+                onClick={onBackToHub}
+              >
+                ← {hubCopy.allDocsBtn}
+              </button>
+              <span className="docs-hero__eyebrow">{guide.heroEyebrow}</span>
+            </div>
             <button
               type="button"
               className="btn btn--xs btn--ghost"

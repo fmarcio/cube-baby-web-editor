@@ -10,6 +10,8 @@ export interface ParameterControlProps {
   value: number;
   profileCopy: LocalizedProfileCopy;
   copy: TranslationDictionary['parameterControl'];
+  hintOverride?: string;
+  dimmed?: boolean;
   onChange: (paramId: string, value: number) => void;
 }
 
@@ -18,11 +20,13 @@ export function ParameterControl({
   value,
   profileCopy,
   copy,
+  hintOverride,
+  dimmed = false,
   onChange,
 }: ParameterControlProps) {
   const paramCopy = profileCopy.params[parameter.id];
   const label = paramCopy?.label ?? parameter.label;
-  const shortHint = paramCopy?.shortHint ?? parameter.shortHint;
+  const shortHint = hintOverride ?? paramCopy?.shortHint ?? parameter.shortHint;
   const formattedValue = formatParameterValue(parameter, value);
 
   if (parameter.kind === 'select' && parameter.options) {
@@ -124,7 +128,11 @@ export function ParameterControl({
   };
 
   return (
-    <div className="param-control param-control--slider">
+    <div
+      className={`param-control param-control--slider ${
+        dimmed ? 'param-control--dimmed' : ''
+      }`}
+    >
       <div className="param-control__header">
         <div className="param-control__title-wrap">
           <label
