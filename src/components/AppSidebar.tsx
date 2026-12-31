@@ -62,6 +62,7 @@ export function AppSidebar({
           type="button"
           role="tab"
           aria-selected={activeView === 'editor'}
+          aria-label={copy.editorLabel}
           className={`app-sidebar__item ${activeView === 'editor' ? 'is-active' : ''}`}
           onClick={() => onSelectView('editor')}
           title={copy.editorTitle}
@@ -89,6 +90,7 @@ export function AppSidebar({
           type="button"
           role="tab"
           aria-selected={activeView === 'library'}
+          aria-label={copy.libraryLabel}
           className={`app-sidebar__item ${activeView === 'library' ? 'is-active' : ''}`}
           onClick={() => onSelectView('library')}
           title={copy.libraryTitle}
@@ -122,6 +124,7 @@ export function AppSidebar({
           type="button"
           role="tab"
           aria-selected={activeView === 'docs'}
+          aria-label={copy.docsLabel}
           className={`app-sidebar__item ${activeView === 'docs' ? 'is-active' : ''}`}
           onClick={() => {
             onSelectView('docs');
