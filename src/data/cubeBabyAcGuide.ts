@@ -246,7 +246,7 @@ export const CUBE_BABY_AC_GUIDE: Record<Locale, CubeBabyAcGuideContent> = {
       'Use esta cola para treinar o ouvido enquanto testa um slider de cada vez no Editor.',
     splitKnobsTitle: 'Atenção aos 2 Knobs Divididos (MOD e SPACE)',
     splitKnobsSubtitle:
-      'No pedal físico, MOD e SPACE controlam dois efeitos opostos — no meio (12h) ambos ficam desligados! No nosso Editor já separamos eles em sliders individuais.',
+      'No pedal físico, MOD e SPACE controlam dois efeitos opostos — no meio (12h) ambos ficam desligados! No nosso Editor, cada bloco traz um seletor direto (Desligado / efeito) + 1 slider de intensidade.',
     modDiagram: {
       title: 'Knob MOD (Modulação)',
       leftLabel: 'CHORUS',
@@ -625,7 +625,7 @@ export const CUBE_BABY_AC_GUIDE: Record<Locale, CubeBabyAcGuideContent> = {
       'Use this cheat sheet to train your ears while trying one slider at a time.',
     splitKnobsTitle: 'Understanding the 2 Split Knobs (MOD & SPACE)',
     splitKnobsSubtitle:
-      'On the hardware, MOD and SPACE each host two effects on opposite halves — 12 o’clock turns both OFF. In this Editor they are split into separate sliders.',
+      'On the hardware, MOD and SPACE each host two effects on opposite halves — 12 o’clock turns both OFF. In this Editor, each block uses a direct mode selector (Off / effect) + 1 intensity slider.',
     modDiagram: {
       title: 'MOD Knob (Modulation)',
       leftLabel: 'CHORUS',

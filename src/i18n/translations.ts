@@ -9,6 +9,7 @@ export interface LocalizedProfileCopy {
   name: string;
   subtitle: string;
   groups: Record<string, { title: string; description: string }>;
+  exclusiveModules?: Record<string, { title: string; badge: string }>;
   params: Record<string, { label: string; shortHint?: string }>;
   optionDescriptions?: {
     bypass: string;
@@ -26,6 +27,8 @@ export interface TranslationDictionary {
     collapseTitle: string;
     editorLabel: string;
     editorTitle: string;
+    libraryLabel: string;
+    libraryTitle: string;
     docsLabel: string;
     docsTitle: string;
     tocLabel: string;
@@ -67,6 +70,16 @@ export interface TranslationDictionary {
     decreaseAria: (label: string) => string;
     increaseAria: (label: string) => string;
   };
+  splitEffect: {
+    offLabel: string;
+    modeAriaLabel: (moduleTitle: string) => string;
+    intensityLabel: (effectName: string) => string;
+    intensityIdleLabel: (moduleName: string) => string;
+    selectToEnableHint: (leftName: string, rightName: string) => string;
+    timeHintReverb: string;
+    timeHintDelay: string;
+    timeHintInactive: string;
+  };
   midiLog: {
     panelAriaLabel: string;
     title: string;
@@ -106,7 +119,12 @@ export interface TranslationDictionary {
   localLibrary: {
     ariaLabel: string;
     title: string;
+    subtitle: (modelName: string) => string;
+    backToEditor: string;
+    targetSlotLabel: string;
     targetSlotHint: (slot: HardwareSlot) => string;
+    currentSnapshotLabel: string;
+    backupHint: string;
     exportJson: string;
     exportJsonTitle: (totalCount: number) => string;
     importJson: string;
@@ -152,8 +170,10 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       collapseTitle: 'Recolher menu lateral',
       editorLabel: 'Editor',
       editorTitle: 'Editor de controles e presets',
+      libraryLabel: 'Biblioteca',
+      libraryTitle: 'Biblioteca virtual de presets (localStorage + JSON)',
       docsLabel: 'Docs',
-      docsTitle: 'Guia visual do pedal Cube Baby AC',
+      docsTitle: 'Central de documentação e guias visuais',
       tocLabel: 'Seções do Guia',
     },
     languageAriaLabel: 'Selecionar idioma',
@@ -212,6 +232,17 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       decreaseAria: (label) => `Diminuir ${label}`,
       increaseAria: (label) => `Aumentar ${label}`,
     },
+    splitEffect: {
+      offLabel: 'Desligado',
+      modeAriaLabel: (moduleTitle) => `Selecionar efeito de ${moduleTitle}`,
+      intensityLabel: (effectName) => `Intensidade · ${effectName}`,
+      intensityIdleLabel: (moduleName) => `Intensidade · ${moduleName}`,
+      selectToEnableHint: (leftName, rightName) =>
+        `Selecione ${leftName} ou ${rightName} acima para ativar`,
+      timeHintReverb: 'Knob TIME — cauda do Reverb (0–127)',
+      timeHintDelay: 'Knob TIME — tempo das repetições do Delay (0–127)',
+      timeHintInactive: 'Knob TIME — inativo enquanto SPACE está desligado',
+    },
     midiLog: {
       panelAriaLabel: 'Log de pacotes MIDI',
       title: 'Monitor MIDI',
@@ -257,7 +288,14 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     localLibrary: {
       ariaLabel: 'Biblioteca virtual de presets',
       title: 'Biblioteca Virtual',
+      subtitle: (modelName) =>
+        `Salve quantos timbres quiser para ${modelName}, aplique com 1 clique no slot físico escolhido e faça backup em JSON.`,
+      backToEditor: 'Voltar para o Editor',
+      targetSlotLabel: 'Aplicar no slot físico:',
       targetSlotHint: (slot) => `Aplica no Slot ${slot}`,
+      currentSnapshotLabel: 'Timbre atual no Editor',
+      backupHint:
+        'Salvo localmente no navegador (localStorage). Presets JSON guardam os parâmetros e o número do slot IR (0–8), não arquivos .wav de IR. Use Exportar JSON para manter backup no PC.',
       exportJson: 'Exportar JSON',
       exportJsonTitle: (totalCount) =>
         `Baixar backup JSON com todos os ${totalCount} presets virtuais`,
@@ -315,13 +353,17 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
           effects: {
             title: 'Efeitos',
             description:
-              'MOD dividido (Chorus ↔ Tremolo), SPACE dividido (Reverb ↔ Delay) e controle de tempo/cauda (TIME)',
+              'Escolha 1 efeito ativo por módulo (MOD e SPACE funcionam juntos) e ajuste o tempo/cauda',
           },
           'ir-cab': {
             title: 'Simulação de Corpo (IR-CAB)',
             description:
               'Selecione o slot de Impulse Response de violão (0 = desligado, 1 a 8)',
           },
+        },
+        exclusiveModules: {
+          mod: { title: 'MOD · Modulação', badge: '1 por vez' },
+          space: { title: 'SPACE · Ambiência', badge: '1 por vez' },
         },
         params: {
           volume: { label: 'Volume', shortHint: 'Nível do preset (byte 0x05)' },
@@ -408,8 +450,10 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       collapseTitle: 'Collapse sidebar',
       editorLabel: 'Editor',
       editorTitle: 'Pedal controls and preset editor',
+      libraryLabel: 'Library',
+      libraryTitle: 'Virtual preset library (localStorage + JSON)',
       docsLabel: 'Docs',
-      docsTitle: 'Cube Baby AC visual beginner guide',
+      docsTitle: 'Documentation hub and visual guides',
       tocLabel: 'Guide Sections',
     },
     languageAriaLabel: 'Select language',
@@ -467,6 +511,17 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       decreaseAria: (label) => `Decrease ${label}`,
       increaseAria: (label) => `Increase ${label}`,
     },
+    splitEffect: {
+      offLabel: 'Off',
+      modeAriaLabel: (moduleTitle) => `Select effect for ${moduleTitle}`,
+      intensityLabel: (effectName) => `Intensity · ${effectName}`,
+      intensityIdleLabel: (moduleName) => `Intensity · ${moduleName}`,
+      selectToEnableHint: (leftName, rightName) =>
+        `Select ${leftName} or ${rightName} above to enable`,
+      timeHintReverb: 'TIME knob — Reverb decay tail (0–127)',
+      timeHintDelay: 'TIME knob — Delay repeat time (0–127)',
+      timeHintInactive: 'TIME knob — inactive while SPACE is off',
+    },
     midiLog: {
       panelAriaLabel: 'MIDI packet log',
       title: 'MIDI Monitor',
@@ -512,7 +567,14 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     localLibrary: {
       ariaLabel: 'Virtual preset library',
       title: 'Virtual Library',
+      subtitle: (modelName) =>
+        `Save unlimited tones for ${modelName}, apply any preset to the selected hardware slot in 1 click, and back up to JSON.`,
+      backToEditor: 'Back to Editor',
+      targetSlotLabel: 'Apply to hardware slot:',
       targetSlotHint: (slot) => `Applies to Slot ${slot}`,
+      currentSnapshotLabel: 'Current Editor tone',
+      backupHint:
+        'Stored locally in browser localStorage. JSON presets store parameter values and IR slot index (0–8), not .wav IR audio files. Use Export JSON to keep a PC backup.',
       exportJson: 'Export JSON',
       exportJsonTitle: (totalCount) =>
         `Download JSON backup with all ${totalCount} virtual presets`,
@@ -569,13 +631,17 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
           effects: {
             title: 'Effects',
             description:
-              'Split MOD (Chorus ↔ Tremolo), split SPACE (Reverb ↔ Delay), and time/decay (TIME)',
+              'Choose 1 active effect per module (MOD and SPACE work together) and adjust time/decay',
           },
           'ir-cab': {
             title: 'Acoustic Body Sim (IR-CAB)',
             description:
               'Select the acoustic guitar Impulse Response slot (0 = off, 1 to 8)',
           },
+        },
+        exclusiveModules: {
+          mod: { title: 'MOD · Modulation', badge: '1 at a time' },
+          space: { title: 'SPACE · Ambience', badge: '1 at a time' },
         },
         params: {
           volume: { label: 'Volume', shortHint: 'Preset level (byte 0x05)' },

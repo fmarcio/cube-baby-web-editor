@@ -55,6 +55,14 @@ export function sanitizePresetValues(
         );
       }
     }
+
+    if (group.exclusiveModules) {
+      for (const mod of group.exclusiveModules) {
+        if ((sanitized[mod.rightParamId] ?? 0) > 0) {
+          sanitized[mod.leftParamId] = 0;
+        }
+      }
+    }
   }
 
   return sanitized;

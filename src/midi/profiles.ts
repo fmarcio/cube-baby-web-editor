@@ -25,11 +25,22 @@ export interface ParameterDefinition {
   options?: readonly ParameterOption[];
 }
 
+export interface ExclusiveEffectModuleDefinition {
+  id: string;
+  label: string;
+  leftParamId: string;
+  rightParamId: string;
+  /** Default non-zero intensity used when switching from Off before any manual edit. */
+  initialActiveValue: number;
+}
+
 export interface ControlGroupDefinition {
   id: string;
   title: string;
   description: string;
   controls: readonly ParameterDefinition[];
+  /** Optional unified exclusive-pair modules (e.g. Cube Baby AC MOD & SPACE). */
+  exclusiveModules?: readonly ExclusiveEffectModuleDefinition[];
 }
 
 export interface DeviceProfile {
@@ -164,7 +175,23 @@ const CUBE_BABY_AC_PROFILE: DeviceProfile = {
       id: 'effects',
       title: 'Effects',
       description:
-        'Split MOD (Chorus ↔ Tremolo), split SPACE (Reverb ↔ Delay), and time/decay (TIME)',
+        'Choose 1 active effect per module (MOD and SPACE work together) and adjust time/decay',
+      exclusiveModules: [
+        {
+          id: 'mod',
+          label: 'MOD · Modulation',
+          leftParamId: 'chorus',
+          rightParamId: 'tremolo',
+          initialActiveValue: 3,
+        },
+        {
+          id: 'space',
+          label: 'SPACE · Ambience',
+          leftParamId: 'reverb',
+          rightParamId: 'delay',
+          initialActiveValue: 4,
+        },
+      ],
       controls: [
         {
           id: 'chorus',
