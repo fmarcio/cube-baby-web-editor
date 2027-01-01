@@ -149,6 +149,7 @@ export interface TranslationDictionary {
     exportedFeedback: (count: number) => string;
     importedFeedback: (added: number, updated: number) => string;
     importErrorInvalid: string;
+    importErrorTooLarge: string;
   };
   logSummaries: {
     selectPreset: (slot: HardwareSlot) => string;
@@ -328,6 +329,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         `Importado: ${added} novo(s)${updated > 0 ? `, ${updated} atualizado(s)` : ''}`,
       importErrorInvalid:
         'Arquivo JSON inválido ou sem presets compatíveis.',
+      importErrorTooLarge:
+        'Arquivo muito grande (limite de 1 MB e até 500 presets).',
     },
     logSummaries: {
       selectPreset: (slot) => `Selecionar Preset ${slot}`,
@@ -574,6 +577,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       importedFeedback: (added, updated) =>
         `Imported: ${added} added${updated > 0 ? `, ${updated} updated` : ''}`,
       importErrorInvalid: 'Invalid JSON file or no compatible presets found.',
+      importErrorTooLarge: 'File is too large (limit: 1 MB and up to 500 presets).',
     },
     logSummaries: {
       selectPreset: (slot) => `Select Preset ${slot}`,

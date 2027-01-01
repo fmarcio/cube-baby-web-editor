@@ -22,6 +22,7 @@ import {
 import {
   createLocalPreset,
   loadAllLocalPresets,
+  MAX_IMPORT_FILE_BYTES,
   mergeImportedPresets,
   parseImportedPresetsJson,
   saveAllLocalPresets,
@@ -759,6 +760,11 @@ export function App() {
   const handleImportLocalPresetsFile = useCallback(
     (file: File) => {
       const copy = TRANSLATIONS[localeRef.current].localLibrary;
+      if (file.size > MAX_IMPORT_FILE_BYTES) {
+        showLibraryNotice('error', copy.importErrorTooLarge);
+        return;
+      }
+
       void file
         .text()
         .then((text) => {
@@ -770,8 +776,13 @@ export function App() {
             copy.importedFeedback(result.addedCount, result.updatedCount),
           );
         })
-        .catch(() => {
-          showLibraryNotice('error', copy.importErrorInvalid);
+        .catch((err: unknown) => {
+          const code = err instanceof Error ? err.message : '';
+          if (code === 'FILE_TOO_LARGE' || code === 'TOO_MANY_PRESETS') {
+            showLibraryNotice('error', copy.importErrorTooLarge);
+          } else {
+            showLibraryNotice('error', copy.importErrorInvalid);
+          }
         });
     },
     [localPresets, showLibraryNotice],

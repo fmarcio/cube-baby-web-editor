@@ -8,6 +8,13 @@ import {
 import { DEVICE_PROFILES, getDefaultParameterValues } from './profiles';
 
 export const PRESET_EXPORT_SCHEMA_VERSION = 1;
+export const MAX_IMPORT_FILE_BYTES = 1_048_576; // 1 MB safety limit
+export const MAX_IMPORT_PRESETS = 500;
+export const MAX_PRESET_ID_LENGTH = 80;
+export const MAX_PRESET_NAME_LENGTH = 60;
+
+const SAFE_PRESET_ID_PATTERN = /^[a-zA-Z0-9._:-]+$/;
+const RESERVED_ID_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 export interface PresetExportBundle {
   schemaVersion: number;
@@ -68,6 +75,35 @@ export function sanitizePresetValues(
   return sanitized;
 }
 
+function sanitizePresetId(rawId: unknown): string {
+  if (typeof rawId !== 'string') {
+    return createLocalPresetId();
+  }
+  const trimmed = rawId.trim();
+  if (
+    trimmed.length === 0 ||
+    trimmed.length > MAX_PRESET_ID_LENGTH ||
+    RESERVED_ID_KEYS.has(trimmed) ||
+    !SAFE_PRESET_ID_PATTERN.test(trimmed)
+  ) {
+    return createLocalPresetId();
+  }
+  return trimmed;
+}
+
+function sanitizeUpdatedAt(rawDate: unknown): string {
+  if (typeof rawDate === 'string') {
+    const trimmed = rawDate.trim();
+    if (trimmed.length > 0 && trimmed.length <= 40) {
+      const parsedMs = Date.parse(trimmed);
+      if (Number.isFinite(parsedMs)) {
+        return new Date(parsedMs).toISOString();
+      }
+    }
+  }
+  return new Date().toISOString();
+}
+
 export function sanitizeLocalPreset(raw: unknown): LocalPreset | null {
   if (!raw || typeof raw !== 'object') {
     return null;
@@ -83,19 +119,12 @@ export function sanitizeLocalPreset(raw: unknown): LocalPreset | null {
     return null;
   }
 
-  const id =
-    typeof item.id === 'string' && item.id.trim().length > 0
-      ? item.id.trim()
-      : createLocalPresetId();
-
-  const updatedAt =
-    typeof item.updatedAt === 'string' && item.updatedAt.trim().length > 0
-      ? item.updatedAt
-      : new Date().toISOString();
+  const id = sanitizePresetId(item.id);
+  const updatedAt = sanitizeUpdatedAt(item.updatedAt);
 
   return {
     id,
-    name: name.slice(0, 60),
+    name: name.slice(0, MAX_PRESET_NAME_LENGTH),
     deviceProfileId: item.deviceProfileId,
     values: sanitizePresetValues(item.deviceProfileId, item.values),
     origin: 'local',
@@ -195,6 +224,10 @@ export function serializePresetsToJson(presets: readonly LocalPreset[]): string 
 }
 
 export function parseImportedPresetsJson(jsonText: string): PresetImportResult {
+  if (jsonText.length > MAX_IMPORT_FILE_BYTES) {
+    throw new Error('FILE_TOO_LARGE');
+  }
+
   const parsed: unknown = JSON.parse(jsonText);
 
   let rawList: unknown[];
@@ -208,6 +241,10 @@ export function parseImportedPresetsJson(jsonText: string): PresetImportResult {
     rawList = (parsed as Record<string, unknown>).presets as unknown[];
   } else {
     throw new Error('INVALID_FORMAT');
+  }
+
+  if (rawList.length > MAX_IMPORT_PRESETS) {
+    throw new Error('TOO_MANY_PRESETS');
   }
 
   const presets: LocalPreset[] = [];
