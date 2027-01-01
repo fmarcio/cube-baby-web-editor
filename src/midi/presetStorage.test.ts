@@ -1,9 +1,12 @@
 import {
   createLocalPreset,
   loadAllLocalPresets,
+  MAX_IMPORT_FILE_BYTES,
+  MAX_IMPORT_PRESETS,
   mergeImportedPresets,
   parseImportedPresetsJson,
   PRESET_EXPORT_SCHEMA_VERSION,
+  sanitizeLocalPreset,
   sanitizePresetValues,
   saveAllLocalPresets,
   serializePresetsToJson,
@@ -95,5 +98,41 @@ describe('Virtual preset storage and JSON export/import', () => {
     expect(loaded).toHaveLength(1);
     expect(loaded[0]?.name).toBe('Studio Acoustic');
     expect(loaded[0]?.values.chorus).toBe(2);
+  });
+
+  test('rejects oversized JSON payloads and bundles exceeding preset count limit', () => {
+    const oversized = ' '.repeat(MAX_IMPORT_FILE_BYTES + 1);
+    expect(() => parseImportedPresetsJson(oversized)).toThrow('FILE_TOO_LARGE');
+
+    const tooMany = Array.from({ length: MAX_IMPORT_PRESETS + 1 }, (_, i) => ({
+      id: `p-${i}`,
+      name: `Preset ${i}`,
+      deviceProfileId: 'cube-baby-ac',
+      values: { volume: 100 },
+    }));
+    expect(() => parseImportedPresetsJson(JSON.stringify(tooMany))).toThrow(
+      'TOO_MANY_PRESETS',
+    );
+  });
+
+  test('sanitizes unsafe or oversized preset IDs, invalid timestamps, and prototype pollution keys', () => {
+    const payload = JSON.parse(
+      '{"id":"__proto__","name":"Untrusted","deviceProfileId":"cube-baby-ac","updatedAt":"not-a-date","values":{"__proto__":{"polluted":true},"volume":88}}',
+    );
+    const clean = sanitizeLocalPreset(payload);
+    expect(clean).not.toBeNull();
+    expect(clean?.id).not.toBe('__proto__');
+    expect(clean?.id.startsWith('local-')).toBe(true);
+    expect(Number.isFinite(Date.parse(clean?.updatedAt ?? ''))).toBe(true);
+    expect(clean?.values.volume).toBe(88);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+
+    const oversizedId = sanitizeLocalPreset({
+      id: 'a'.repeat(200),
+      name: 'Long ID',
+      deviceProfileId: 'cube-baby-ac',
+      values: {},
+    });
+    expect(oversizedId?.id.startsWith('local-')).toBe(true);
   });
 });
