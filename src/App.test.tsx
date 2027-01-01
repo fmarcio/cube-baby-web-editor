@@ -26,25 +26,34 @@ describe('Cube Baby Web Editor core user flows', () => {
     const user = userEvent.setup();
     render(<App />);
 
+    // Default IR-CAB label shows only the IR name (no "IR 1 · " prefix)
+    expect(screen.getByText('Mart 45 Piezo 3C')).toBeInTheDocument();
+
     // Activate Chorus on AC profile
     const modGroup = screen.getByRole('radiogroup', { name: /MOD/i });
     await user.click(within(modGroup).getByRole('radio', { name: 'Chorus' }));
     expect(within(modGroup).getByRole('radio', { name: 'Chorus' })).toBeChecked();
 
     // Switch to Guitar profile -> renders Preamp / Drive controls
-    await user.click(screen.getByRole('button', { name: /Cube Baby \(Guitarra\)/i }));
+    await user.click(screen.getByRole('button', { name: /Pedal Guitarra/i }));
     expect(screen.getByText('Pré-amplificador / Drive')).toBeInTheDocument();
     expect(screen.getByText('Preamp / Type')).toBeInTheDocument();
 
     // Return to AC profile -> Chorus selection is still intact
-    await user.click(screen.getByRole('button', { name: /Cube Baby AC/i }));
+    await user.click(screen.getByRole('button', { name: /Pedal Violão/i }));
     const modGroupAgain = screen.getByRole('radiogroup', { name: /MOD/i });
     expect(within(modGroupAgain).getByRole('radio', { name: 'Chorus' })).toBeChecked();
   });
 
-  test('logs simulated SysEx TX packets when editing controls offline', async () => {
+  test('starts with MIDI Monitor collapsed and logs simulated SysEx TX packets when opened', async () => {
     const user = userEvent.setup();
     render(<App />);
+
+    const midiLogToggle = screen.getByRole('button', { name: /Log MIDI/i });
+    expect(midiLogToggle).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(midiLogToggle);
+    expect(midiLogToggle).toHaveAttribute('aria-expanded', 'true');
 
     await user.click(screen.getByLabelText(/Simular TX/i));
     await user.click(screen.getByRole('radio', { name: 'IR 7' }));
@@ -102,21 +111,25 @@ describe('Cube Baby Web Editor core user flows', () => {
     expect(screen.queryByText('Folk Acústico')).not.toBeInTheDocument();
   });
 
-  test('navigates Docs Hub thumbnails to both App Guide and Cube Baby AC Guide', async () => {
+  test('navigates Docs Hub thumbnails to App Guide, Pedal Guide, and MIDI Monitor Guide', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     await user.click(screen.getByRole('tab', { name: 'Docs' }));
 
-    // Docs Hub shows both clickable thumbnail cards
+    // Docs Hub shows all three clickable thumbnail cards
     const appGuideCard = screen.getByRole('button', {
       name: /Manual do App — Cube Baby Editor/i,
     });
     const pedalGuideCard = screen.getByRole('button', {
       name: /Guia Visual — M-Vave Cube Baby AC/i,
     });
+    const midiMonitorCard = screen.getByRole('button', {
+      name: /Como Funciona o Monitor MIDI/i,
+    });
     expect(appGuideCard).toBeInTheDocument();
     expect(pedalGuideCard).toBeInTheDocument();
+    expect(midiMonitorCard).toBeInTheDocument();
 
     // Open App Guide
     await user.click(appGuideCard);
@@ -131,6 +144,15 @@ describe('Cube Baby Web Editor core user flows', () => {
     );
     expect(
       screen.getByRole('heading', { name: 'M-Vave Cube Baby AC — Sem Complicação' }),
+    ).toBeInTheDocument();
+
+    // Back to Docs Hub -> Open MIDI Monitor Guide
+    await user.click(screen.getByRole('button', { name: /Todos os Docs/i }));
+    await user.click(
+      screen.getByRole('button', { name: /Como Funciona o Monitor MIDI/i }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Como Funciona o Monitor MIDI' }),
     ).toBeInTheDocument();
 
     // Back to Editor
