@@ -54,6 +54,43 @@ function DocThumbnailIcon({ icon }: { icon: DocCatalogCard['icon'] }) {
     );
   }
 
+  if (icon === 'midi-monitor') {
+    return (
+      <svg
+        className="docs-thumb-card__icon"
+        viewBox="0 0 64 64"
+        fill="none"
+        aria-hidden="true"
+      >
+        {/* Hollow MIDI monitor frame */}
+        <rect
+          x="8"
+          y="12"
+          width="48"
+          height="40"
+          rx="6"
+          stroke="currentColor"
+          strokeWidth="2"
+        />
+        {/* Bidirectional TX -> / <- RX signal lines */}
+        <path
+          d="M17 26h26m-5-5 5 5-5 5"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M47 39H21m5-5-5 5 5 5"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
   return (
     <svg
       className="docs-thumb-card__icon"

@@ -1,10 +1,10 @@
 import type { Locale } from '../i18n/translations';
 
-export type DocId = 'app-guide' | 'cube-baby-ac';
+export type DocId = 'app-guide' | 'cube-baby-ac' | 'midi-monitor';
 
 export interface DocCatalogCard {
   id: DocId;
-  icon: 'app-editor' | 'pedal-ac';
+  icon: 'app-editor' | 'pedal-ac' | 'midi-monitor';
   badge: string;
   meta: string;
   title: string;
@@ -27,7 +27,7 @@ export const DOCS_HUB_CONTENT: Record<Locale, DocsHubContent> = {
     eyebrow: 'Central de Documentação',
     title: 'Docs',
     subtitle:
-      'Escolha um guia visual abaixo para aprender rápido como usar o editor web ou dominar seu pedal físico.',
+      'Escolha um guia visual abaixo para aprender rápido como usar o editor web, dominar seu pedal ou entender o Monitor MIDI.',
     backToEditorBtn: 'Voltar para o Editor',
     allDocsBtn: 'Todos os Docs',
     sidebarDocsListLabel: 'Documentos',
@@ -52,13 +52,23 @@ export const DOCS_HUB_CONTENT: Record<Locale, DocsHubContent> = {
           'Manual ilustrado do pedal de violão: conexões traseiras, cadeia de som, efeitos, modos PRESET/LIVE/EDIT, afinador, 8 IRs e timbres prontos.',
         openLabel: 'Abrir guia do pedal',
       },
+      {
+        id: 'midi-monitor',
+        icon: 'midi-monitor',
+        badge: 'Diagnóstico · MIDI',
+        meta: '5 seções · Sem jargão',
+        title: 'Como Funciona o Monitor MIDI',
+        summary:
+          'Entenda TX, RX, os botões seguros de leitura, como testar offline com Simular TX e o que significam as linhas decodificadas dos presets A, B e C.',
+        openLabel: 'Abrir guia do monitor',
+      },
     ],
   },
   en: {
     eyebrow: 'Documentation Hub',
     title: 'Docs',
     subtitle:
-      'Pick a visual guide below to quickly learn how to use this web editor or get the most out of your pedal.',
+      'Pick a visual guide below to quickly learn how to use this web editor, master your pedal, or understand the MIDI Monitor.',
     backToEditorBtn: 'Back to Editor',
     allDocsBtn: 'All Docs',
     sidebarDocsListLabel: 'Documents',
@@ -82,6 +92,16 @@ export const DOCS_HUB_CONTENT: Record<Locale, DocsHubContent> = {
         summary:
           'Illustrated manual for the acoustic pedal: rear jacks, signal chain, effects, PRESET/LIVE/EDIT modes, built-in tuner, 8 IRs, and ready-to-play tones.',
         openLabel: 'Open pedal guide',
+      },
+      {
+        id: 'midi-monitor',
+        icon: 'midi-monitor',
+        badge: 'Diagnostics · MIDI',
+        meta: '5 sections · Jargon-free',
+        title: 'How the MIDI Monitor Works',
+        summary:
+          'Understand TX, RX, safe read buttons, offline testing with Simulate TX, and what the decoded preset rows for Slots A, B, and C mean.',
+        openLabel: 'Open monitor guide',
       },
     ],
   },
