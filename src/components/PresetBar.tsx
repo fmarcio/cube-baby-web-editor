@@ -27,7 +27,7 @@ export function PresetBar({
   return (
     <section className="preset-bar" aria-label={copy.ariaLabel}>
       <div className="preset-bar__slots-group">
-        <span className="preset-bar__eyebrow">{copy.hardwareSlotsEyebrow}</span>
+        <h3 className="preset-bar__eyebrow">{copy.hardwareSlotsEyebrow}</h3>
         <div
           className="preset-bar__list"
           role="tablist"
@@ -43,6 +43,7 @@ export function PresetBar({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
+                aria-label={preset.name}
                 className={`preset-slot-btn ${isActive ? 'is-active' : ''}`}
                 onClick={() => onSelectPreset(preset)}
                 title={
@@ -52,7 +53,6 @@ export function PresetBar({
                 }
               >
                 <span className="preset-slot-btn__key">{slotBadge}</span>
-                <span className="preset-slot-btn__name">{preset.name}</span>
                 {isActive && isDirty && (
                   <span
                     className="preset-slot-btn__dirty"

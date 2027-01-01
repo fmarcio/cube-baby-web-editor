@@ -37,7 +37,7 @@ export interface ExclusiveEffectModuleDefinition {
 export interface ControlGroupDefinition {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   controls: readonly ParameterDefinition[];
   /** Optional unified exclusive-pair modules (e.g. Cube Baby AC MOD & SPACE). */
   exclusiveModules?: readonly ExclusiveEffectModuleDefinition[];
@@ -48,23 +48,20 @@ export interface DeviceProfile {
   name: string;
   shortName: string;
   badge: 'AC' | 'GTR';
-  subtitle: string;
+  subtitle?: string;
   accent: 'acoustic' | 'electric';
   irSlotCount: number;
   preampSlotCount: number;
   groups: readonly ControlGroupDefinition[];
 }
 
-function buildIrOptions(slotPrefix: string, count: number): ParameterOption[] {
-  const options: ParameterOption[] = [
-    { value: 0, label: 'OFF', description: 'Bypass (off)' },
-  ];
+function buildIrOptions(count: number): ParameterOption[] {
+  const options: ParameterOption[] = [{ value: 0, label: 'OFF' }];
 
   for (let slot = 1; slot <= count; slot += 1) {
     options.push({
       value: slot,
       label: `IR ${slot}`,
-      description: `${slotPrefix} ${slot}`,
     });
   }
 
@@ -77,22 +74,21 @@ function buildPreampOptions(count: number): ParameterOption[] {
     options.push({
       value: slot,
       label: `${slot}`,
-      description: `Preamp ${slot}`,
     });
   }
   return options;
 }
 
 const CUBE_BABY_AC_IR_OPTIONS: readonly ParameterOption[] = [
-  { value: 0, label: 'OFF', description: 'Bypass (off)' },
-  { value: 1, label: 'IR 1', description: 'IR 1 · Mart 45 Piezo 3C' },
-  { value: 2, label: 'IR 2', description: 'IR 2 · Acoustic2-Impulse' },
-  { value: 3, label: 'IR 3', description: 'IR 3 · Wurlitzer 1' },
-  { value: 4, label: 'IR 4', description: 'IR 4 · Mart 45 Soundhole 5c' },
-  { value: 5, label: 'IR 5', description: 'IR 5 · Soldano 2inch cap-dc' },
-  { value: 6, label: 'IR 6', description: 'IR 6 · On Axis grille' },
-  { value: 7, label: 'IR 7', description: 'IR 7 · Taylor 314ce-Soundelux' },
-  { value: 8, label: 'IR 8', description: 'IR 8 · Pro Jr floor' },
+  { value: 0, label: 'OFF' },
+  { value: 1, label: 'IR 1', description: 'Mart 45 Piezo 3C' },
+  { value: 2, label: 'IR 2', description: 'Acoustic2-Impulse' },
+  { value: 3, label: 'IR 3', description: 'Wurlitzer 1' },
+  { value: 4, label: 'IR 4', description: 'Mart 45 Soundhole 5c' },
+  { value: 5, label: 'IR 5', description: 'Soldano 2inch cap-dc' },
+  { value: 6, label: 'IR 6', description: 'On Axis grille' },
+  { value: 7, label: 'IR 7', description: 'Taylor 314ce-Soundelux' },
+  { value: 8, label: 'IR 8', description: 'Pro Jr floor' },
 ];
 
 const CUBE_BABY_AC_PROFILE: DeviceProfile = {
@@ -100,7 +96,6 @@ const CUBE_BABY_AC_PROFILE: DeviceProfile = {
   name: 'Cube Baby AC (Acoustic)',
   shortName: 'Cube Baby AC',
   badge: 'AC',
-  subtitle: 'Dynamics, 3-band EQ, Anti-FB, acoustic effects, and body IR',
   accent: 'acoustic',
   irSlotCount: 8,
   preampSlotCount: 0,
@@ -108,7 +103,6 @@ const CUBE_BABY_AC_PROFILE: DeviceProfile = {
     {
       id: 'dynamics-eq',
       title: 'Dynamics / EQ',
-      description: 'Preset volume, compression, 3-band EQ, and feedback suppression',
       controls: [
         {
           id: 'volume',
@@ -174,8 +168,6 @@ const CUBE_BABY_AC_PROFILE: DeviceProfile = {
     {
       id: 'effects',
       title: 'Effects',
-      description:
-        'Choose 1 active effect per module (MOD and SPACE work together) and adjust time/decay',
       exclusiveModules: [
         {
           id: 'mod',
@@ -247,12 +239,10 @@ const CUBE_BABY_AC_PROFILE: DeviceProfile = {
     {
       id: 'ir-cab',
       title: 'Acoustic Body Sim (IR-CAB)',
-      description: 'Select the acoustic guitar Impulse Response slot (0 = off, 1 to 8)',
       controls: [
         {
           id: 'ir_cab',
           label: 'IR-CAB Slot',
-          shortHint: 'IR CAB knob (0 = Bypass, 1 to 8)',
           kind: 'select',
           min: 0,
           max: 8,
@@ -269,7 +259,6 @@ const CUBE_BABY_GUITAR_PROFILE: DeviceProfile = {
   name: 'Cube Baby (Guitar)',
   shortName: 'Cube Baby',
   badge: 'GTR',
-  subtitle: '9 preamp models, modulation, full ambience, and cabinet IR',
   accent: 'electric',
   irSlotCount: 8,
   preampSlotCount: 9,
@@ -277,7 +266,6 @@ const CUBE_BABY_GUITAR_PROFILE: DeviceProfile = {
     {
       id: 'preamp-drive',
       title: 'Preamp / Drive',
-      description: 'Select the preamp model (1 to 9) and adjust gain and tone',
       controls: [
         {
           id: 'preamp_type',
@@ -311,7 +299,6 @@ const CUBE_BABY_GUITAR_PROFILE: DeviceProfile = {
     {
       id: 'modulation',
       title: 'Modulation',
-      description: 'Depth / intensity for Chorus, Phaser, and Tremolo',
       controls: [
         {
           id: 'chorus',
@@ -345,7 +332,6 @@ const CUBE_BABY_GUITAR_PROFILE: DeviceProfile = {
     {
       id: 'ambience',
       title: 'Ambience',
-      description: 'Delay with independent time, feedback, mix controls and Reverb',
       controls: [
         {
           id: 'delay_time',
@@ -387,7 +373,6 @@ const CUBE_BABY_GUITAR_PROFILE: DeviceProfile = {
     {
       id: 'ir-cab',
       title: 'Cabinet Sim (IR-CAB)',
-      description: 'Select the cabinet Impulse Response slot (0 = off, 1 to 8)',
       controls: [
         {
           id: 'ir_cab',
@@ -397,7 +382,7 @@ const CUBE_BABY_GUITAR_PROFILE: DeviceProfile = {
           min: 0,
           max: 8,
           defaultValue: 1,
-          options: buildIrOptions('Cab IR', 8),
+          options: buildIrOptions(8),
         },
       ],
     },

@@ -7,9 +7,10 @@ export const DEFAULT_LOCALE: Locale = 'pt-BR';
 
 export interface LocalizedProfileCopy {
   name: string;
-  subtitle: string;
-  groups: Record<string, { title: string; description: string }>;
-  exclusiveModules?: Record<string, { title: string; badge: string }>;
+  selectorLabel: string;
+  subtitle?: string;
+  groups: Record<string, { title: string; description?: string }>;
+  exclusiveModules?: Record<string, { title: string }>;
   params: Record<string, { label: string; shortHint?: string }>;
   optionDescriptions?: {
     bypass: string;
@@ -19,7 +20,6 @@ export interface LocalizedProfileCopy {
 }
 
 export interface TranslationDictionary {
-  brandSubtitle: string;
   sidebar: {
     ariaLabel: string;
     menuLabel: string;
@@ -162,7 +162,6 @@ export interface TranslationDictionary {
 
 export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
   'pt-BR': {
-    brandSubtitle: 'WebMIDI Local',
     sidebar: {
       ariaLabel: 'Navegação principal',
       menuLabel: 'Navegação',
@@ -210,7 +209,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     debounceLabel: 'Debounce',
     presetBar: {
       ariaLabel: 'Gerenciamento de presets',
-      hardwareSlotsEyebrow: 'Slots Físicos',
+      hardwareSlotsEyebrow: 'Presets - slots físicos',
       presetsListAriaLabel: 'Presets',
       loadHardwareSlotTitle: (slot) => `Carregar slot físico ${slot} do pedal`,
       loadLocalPresetTitle: (name) => `Carregar preset ${name}`,
@@ -342,28 +341,15 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     profiles: {
       'cube-baby-ac': {
         name: 'Cube Baby AC (Violão)',
-        subtitle:
-          'Dinâmica, EQ de 3 bandas, Anti-FB, efeitos acústicos e IR de corpo',
+        selectorLabel: 'Pedal Violão',
         groups: {
-          'dynamics-eq': {
-            title: 'Dinâmica / EQ',
-            description:
-              'Volume do preset, compressão, EQ de 3 bandas e supressão de microfonia',
-          },
-          effects: {
-            title: 'Efeitos',
-            description:
-              'Escolha 1 efeito ativo por módulo (MOD e SPACE funcionam juntos) e ajuste o tempo/cauda',
-          },
-          'ir-cab': {
-            title: 'Simulação de Corpo (IR-CAB)',
-            description:
-              'Selecione o slot de Impulse Response de violão (0 = desligado, 1 a 8)',
-          },
+          'dynamics-eq': { title: 'Dinâmica / EQ' },
+          effects: { title: 'Efeitos' },
+          'ir-cab': { title: 'Simulação de Corpo (IR-CAB)' },
         },
         exclusiveModules: {
-          mod: { title: 'MOD · Modulação', badge: '1 por vez' },
-          space: { title: 'SPACE · Ambiência', badge: '1 por vez' },
+          mod: { title: 'MOD · Modulação' },
+          space: { title: 'SPACE · Ambiência' },
         },
         params: {
           volume: { label: 'Volume', shortHint: 'Nível do preset (byte 0x05)' },
@@ -382,7 +368,6 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
           },
           ir_cab: {
             label: 'Slot IR-CAB',
-            shortHint: 'Knob IR CAB (0 = Bypass, 1 a 8)',
           },
         },
         optionDescriptions: {
@@ -393,29 +378,12 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       },
       'cube-baby-guitar': {
         name: 'Cube Baby (Guitarra)',
-        subtitle:
-          '9 modelos de preamp, modulações, ambiência completa e IR de caixa',
+        selectorLabel: 'Pedal Guitarra',
         groups: {
-          'preamp-drive': {
-            title: 'Pré-amplificador / Drive',
-            description:
-              'Escolha o modelo de preamp (1 a 9) e ajuste ganho e tonalidade',
-          },
-          modulation: {
-            title: 'Modulações',
-            description:
-              'Profundidade / intensidade de Chorus, Phaser e Tremolo',
-          },
-          ambience: {
-            title: 'Ambiência',
-            description:
-              'Delay com controles independentes de tempo, repetições, mix e Reverb',
-          },
-          'ir-cab': {
-            title: 'Simulação de Caixa (IR-CAB)',
-            description:
-              'Selecione o slot de Impulse Response de gabinete (0 = desligado, 1 a 8)',
-          },
+          'preamp-drive': { title: 'Pré-amplificador / Drive' },
+          modulation: { title: 'Modulações' },
+          ambience: { title: 'Ambiência' },
+          'ir-cab': { title: 'Simulação de Caixa (IR-CAB)' },
         },
         params: {
           preamp_type: { label: 'Preamp / Type', shortHint: 'Modelos 1 a 9' },
@@ -442,7 +410,6 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     },
   },
   en: {
-    brandSubtitle: 'Local WebMIDI',
     sidebar: {
       ariaLabel: 'Main navigation',
       menuLabel: 'Navigation',
@@ -490,7 +457,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     debounceLabel: 'Debounce',
     presetBar: {
       ariaLabel: 'Preset management',
-      hardwareSlotsEyebrow: 'Hardware Slots',
+      hardwareSlotsEyebrow: 'Presets - hardware slots',
       presetsListAriaLabel: 'Presets',
       loadHardwareSlotTitle: (slot) => `Load hardware slot ${slot} from pedal`,
       loadLocalPresetTitle: (name) => `Load preset ${name}`,
@@ -620,28 +587,15 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     profiles: {
       'cube-baby-ac': {
         name: 'Cube Baby AC (Acoustic)',
-        subtitle:
-          'Dynamics, 3-band EQ, Anti-FB, acoustic effects, and body IR',
+        selectorLabel: 'Acoustic Pedal',
         groups: {
-          'dynamics-eq': {
-            title: 'Dynamics / EQ',
-            description:
-              'Preset volume, compression, 3-band EQ, and feedback suppression',
-          },
-          effects: {
-            title: 'Effects',
-            description:
-              'Choose 1 active effect per module (MOD and SPACE work together) and adjust time/decay',
-          },
-          'ir-cab': {
-            title: 'Acoustic Body Sim (IR-CAB)',
-            description:
-              'Select the acoustic guitar Impulse Response slot (0 = off, 1 to 8)',
-          },
+          'dynamics-eq': { title: 'Dynamics / EQ' },
+          effects: { title: 'Effects' },
+          'ir-cab': { title: 'Acoustic Body Sim (IR-CAB)' },
         },
         exclusiveModules: {
-          mod: { title: 'MOD · Modulation', badge: '1 at a time' },
-          space: { title: 'SPACE · Ambience', badge: '1 at a time' },
+          mod: { title: 'MOD · Modulation' },
+          space: { title: 'SPACE · Ambience' },
         },
         params: {
           volume: { label: 'Volume', shortHint: 'Preset level (byte 0x05)' },
@@ -660,7 +614,6 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
           },
           ir_cab: {
             label: 'IR-CAB Slot',
-            shortHint: 'IR CAB knob (0 = Bypass, 1 to 8)',
           },
         },
         optionDescriptions: {
@@ -671,28 +624,12 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       },
       'cube-baby-guitar': {
         name: 'Cube Baby (Guitar)',
-        subtitle:
-          '9 preamp models, modulation, full ambience, and cabinet IR',
+        selectorLabel: 'Guitar Pedal',
         groups: {
-          'preamp-drive': {
-            title: 'Preamp / Drive',
-            description:
-              'Select the preamp model (1 to 9) and adjust gain and tone',
-          },
-          modulation: {
-            title: 'Modulation',
-            description: 'Depth / intensity for Chorus, Phaser, and Tremolo',
-          },
-          ambience: {
-            title: 'Ambience',
-            description:
-              'Delay with independent time, feedback, mix controls and Reverb',
-          },
-          'ir-cab': {
-            title: 'Cabinet Sim (IR-CAB)',
-            description:
-              'Select the cabinet Impulse Response slot (0 = off, 1 to 8)',
-          },
+          'preamp-drive': { title: 'Preamp / Drive' },
+          modulation: { title: 'Modulation' },
+          ambience: { title: 'Ambience' },
+          'ir-cab': { title: 'Cabinet Sim (IR-CAB)' },
         },
         params: {
           preamp_type: { label: 'Preamp / Type', shortHint: 'Models 1 to 9' },

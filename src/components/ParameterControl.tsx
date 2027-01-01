@@ -3,6 +3,7 @@ import type { LocalizedProfileCopy, TranslationDictionary } from '../i18n/transl
 import {
   formatParameterValue,
   type ParameterDefinition,
+  type ParameterOption,
 } from '../midi/profiles';
 
 export interface ParameterControlProps {
@@ -32,27 +33,24 @@ export function ParameterControl({
   if (parameter.kind === 'select' && parameter.options) {
     const activeOption = parameter.options.find((opt) => opt.value === value);
     const optionCopy = profileCopy.optionDescriptions;
-    const formatOptionDesc = (optValue: number, fallback: string): string => {
-      if (!optionCopy) {
-        return fallback;
-      }
-      if (optValue === 0) {
+    const formatOptionDesc = (opt: ParameterOption): string => {
+      if (opt.value === 0 && optionCopy) {
         return optionCopy.bypass;
       }
-      if (parameter.id === 'ir_cab') {
-        if (fallback.includes('·')) {
-          return fallback;
-        }
-        return `${optionCopy.irPrefix} ${optValue}`;
+      if (opt.description) {
+        return opt.description;
       }
-      if (parameter.id === 'preamp_type') {
-        return `${optionCopy.preampPrefix} ${optValue}`;
+      if (optionCopy && parameter.id === 'ir_cab') {
+        return `${optionCopy.irPrefix} ${opt.value}`;
       }
-      return fallback;
+      if (optionCopy && parameter.id === 'preamp_type') {
+        return `${optionCopy.preampPrefix} ${opt.value}`;
+      }
+      return opt.label;
     };
 
     const activeDesc = activeOption
-      ? formatOptionDesc(activeOption.value, activeOption.description ?? activeOption.label)
+      ? formatOptionDesc(activeOption)
       : formattedValue;
 
     return (
@@ -79,10 +77,7 @@ export function ParameterControl({
         >
           {parameter.options.map((option) => {
             const isSelected = option.value === value;
-            const desc = formatOptionDesc(
-              option.value,
-              option.description ?? option.label,
-            );
+            const desc = formatOptionDesc(option);
             return (
               <button
                 key={option.value}

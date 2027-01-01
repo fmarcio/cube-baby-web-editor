@@ -6,12 +6,14 @@ import { DocsHubView } from './components/DocsHubView';
 import { LocalPresetLibrary } from './components/LocalPresetLibrary';
 import { ManualDocsView } from './components/ManualDocsView';
 import { MidiLogPanel, type MidiLogEntry } from './components/MidiLogPanel';
+import { MidiMonitorGuideView } from './components/MidiMonitorGuideView';
 import { ParameterControl } from './components/ParameterControl';
 import { PresetBar } from './components/PresetBar';
 import { SplitEffectControl } from './components/SplitEffectControl';
 import { APP_EDITOR_GUIDE } from './data/appEditorGuide';
 import { CUBE_BABY_AC_GUIDE, type GuideRecipe } from './data/cubeBabyAcGuide';
 import { DOCS_HUB_CONTENT, type DocId } from './data/docsRegistry';
+import { MIDI_MONITOR_GUIDE } from './data/midiMonitorGuide';
 import {
   DEFAULT_LOCALE,
   TRANSLATIONS,
@@ -121,7 +123,7 @@ export function App() {
   const [protocolMode, setProtocolMode] = useState<ProtocolTransportMode>(
     DEFAULT_PROTOCOL_MODE,
   );
-  const [isLogOpen, setIsLogOpen] = useState(true);
+  const [isLogOpen, setIsLogOpen] = useState(false);
   const [isLogExpanded, setIsLogExpanded] = useState(false);
   const [filterLogByProfile, setFilterLogByProfile] = useState(true);
   const [simulateOfflineTx, setSimulateOfflineTx] = useState(false);
@@ -924,7 +926,9 @@ export function App() {
       ? APP_EDITOR_GUIDE[locale].sections
       : activeDocId === 'cube-baby-ac'
         ? CUBE_BABY_AC_GUIDE[locale].sections
-        : [];
+        : activeDocId === 'midi-monitor'
+          ? MIDI_MONITOR_GUIDE[locale].sections
+          : [];
 
   const handleSelectDoc = useCallback((docId: DocId | null) => {
     setActiveView('docs');
@@ -952,10 +956,7 @@ export function App() {
         <div className="top-header__left">
           <div className="brand">
             <span className="brand__dot" aria-hidden="true" />
-            <div>
-              <h1 className="brand__title">Cube Baby Editor</h1>
-              <span className="brand__subtitle">{t.brandSubtitle}</span>
-            </div>
+            <h1 className="brand__title">Cube Baby Editor</h1>
           </div>
 
           <DeviceSelector
@@ -1117,6 +1118,12 @@ export function App() {
               onBackToHub={() => handleSelectDoc(null)}
               onBackToEditor={() => setActiveView('editor')}
             />
+          ) : activeDocId === 'midi-monitor' ? (
+            <MidiMonitorGuideView
+              locale={locale}
+              onBackToHub={() => handleSelectDoc(null)}
+              onBackToEditor={() => setActiveView('editor')}
+            />
           ) : (
             <DocsHubView
               locale={locale}
@@ -1159,9 +1166,11 @@ export function App() {
                       M-Vave {activeProfileCopy.name}
                     </h2>
                   </div>
-                  <p className="profile-banner__subtitle">
-                    {activeProfileCopy.subtitle}
-                  </p>
+                  {activeProfileCopy.subtitle && (
+                    <p className="profile-banner__subtitle">
+                      {activeProfileCopy.subtitle}
+                    </p>
+                  )}
                 </div>
                 <div className="profile-banner__meta">
                   <span>
@@ -1207,9 +1216,11 @@ export function App() {
                         <h3 className="control-card__title">
                           {groupCopy?.title ?? group.title}
                         </h3>
-                        <p className="control-card__desc">
-                          {groupCopy?.description ?? group.description}
-                        </p>
+                        {(groupCopy?.description ?? group.description) && (
+                          <p className="control-card__desc">
+                            {groupCopy?.description ?? group.description}
+                          </p>
+                        )}
                       </header>
 
                       <div className="control-card__body">

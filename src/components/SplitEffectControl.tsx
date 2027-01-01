@@ -60,7 +60,6 @@ export function SplitEffectControl({
 
   const moduleCopy = profileCopy.exclusiveModules?.[module.id];
   const moduleTitle = moduleCopy?.title ?? module.label;
-  const moduleBadge = moduleCopy?.badge;
 
   const leftCopy = profileCopy.params[leftParam.id];
   const rightCopy = profileCopy.params[rightParam.id];
@@ -169,9 +168,6 @@ export function SplitEffectControl({
     <div className="split-module">
       <div className="split-module__header">
         <span className="split-module__title">{moduleTitle}</span>
-        {moduleBadge && (
-          <span className="split-module__badge">{moduleBadge}</span>
-        )}
       </div>
 
       <div
